@@ -78,3 +78,6 @@ header .in{display:flow-root}.gh{display:flex;align-items:center;justify-content
 .deep{background:var(--deep);color:#f1eeff}
 .pale{color:#cfc8f3;margin:0}
 footer.deep a{color:inherit}.home{font-weight:600}noscript p{background:#ffd04a;color:#15122b;padding:12px;border-radius:8px}
+/* Wide enough for "Pause", so nothing moves when the label changes */
+.sw .go,#play,#run{min-width:5.7em}
+@media(max-width:380px){#n6{min-height:4.7em}}

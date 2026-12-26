@@ -161,12 +161,12 @@ function halt() { if (!on) return; off = pos(); sO.stop(); sU.stop(); on = false
 function swapUlc() { if (on) start(); else drawMap(); }
 function ab(u) { useU = u; $('abU').setAttribute('aria-pressed', u); $('abO').setAttribute('aria-pressed', !u); if (ac) { gU.gain.setTargetAtTime(+u, ac.currentTime, .006); gO.gain.setTargetAtTime(+!u, ac.currentTime, .006); } }
 function tick() { drawMap(); if (on) requestAnimationFrame(tick); }
-function quiet() { if (!one) return; const o = one; one = null; o.g.gain.setTargetAtTime(0, ac.currentTime, .015); o.s.stop(ac.currentTime + .1); oneBtn.textContent = oneBtn.dataset.l; }
+function quiet() { if (!one) return; const o = one; one = null; o.g.gain.setTargetAtTime(0, ac.currentTime, .015); o.s.stop(ac.currentTime + .1); oneBtn.textContent = oneBtn.dataset.l; oneBtn.style.minWidth = ''; }
 function once(btn, make, loop) { // tap again to stop
   audio(); const same = one && oneBtn === btn; quiet(); if (same) return; stopSw(); halt(); drawMap();
   const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf(make()); s.loop = !!loop; g.gain.value = 0; g.gain.setTargetAtTime(1, ac.currentTime, .01); s.connect(g).connect(ac.destination); s.start();
   if (loop) { g.gain.setTargetAtTime(0, ac.currentTime + 2.6, .12); s.stop(ac.currentTime + 3.3); }
-  oneBtn = btn; btn.dataset.l ||= btn.textContent; btn.textContent = 'Stop'; const me = one = {s, g}; s.onended = () => { if (one === me) { one = null; btn.textContent = btn.dataset.l; } };
+  oneBtn = btn; btn.dataset.l ||= btn.textContent; btn.style.minWidth = btn.getBoundingClientRect().width + 'px'; /* so nothing moves */ btn.textContent = 'Stop'; const me = one = {s, g}; s.onended = () => { if (one === me) { one = null; btn.textContent = btn.dataset.l; btn.style.minWidth = ''; } };
 }
 // The waves simply carry on: after 2N samples they repeat upside down, so 4N makes a seamless loop
 function held(X) { const y = ULC.imdct(X), o = new Float32Array(4 * N); o.set(y); for (let i = 0; i < 2 * N; i++) o[2 * N + i] = -y[i]; let m = .5; for (const v of o) m = Math.max(m, Math.abs(v)); return o.map(v => v * .5 / m); }
@@ -355,8 +355,8 @@ async function open9(by, name) { const me = ++turn9; if (sw9 && live === sw9) st
   const T = [['wave', 'Waves', tally.wave], ['zero', 'Skips', tally.zero], ['noise', 'Hiss', (tally.noise || 0) + (tally.tail || 0)], ['step', 'Volume steps', tally.step], ['stop', 'Stops', tally.stop], ['head', 'The rest', (tally.head || 0) + (tally.pad || 0)]], sum = T.reduce((a, t) => a + (t[2] || 0), 0), top = Math.max(...T.map(t => t[2] || 0));
   $('spend').innerHTML = T.map(([k, l, v = 0]) => `<div class="k-${k}"><span>${l}</span><div><i data-css="width:${v / top * 100}%"></i></div><span>${(v / sum * 100).toFixed(1)}%</span></div>`).join(''); dress($('spend'));
   $('m9').textContent = (bad ? `The file is damaged after slice ${fmt(f9.n)}, so reading stopped there. ` : '') + (h.slices > keep ? `Playing the first ${PLAY9} seconds. ` : '') + 'Your sounds stay on this device. They’re never uploaded or kept.';
-  if (!sw9) { sw9 = switcher('sw9', ['Everything', 'Middle', 'Side'], 0, () => { const c = f9.pcm; if (c.length < 2) return [c]; const m = c[0].map((v, i) => (v + c[1][i]) / 2), s = c[0].map((v, i) => (v - c[1][i]) / 2); return [[c[0], c[1]], m, [s, s.map(v => -v)]]; }); sw9.own = true; const pl = sw9.play; sw9.play = () => { pl(); run9(); }; }
-  sw9.now = 0; sw9.rate = Math.min(192000, Math.max(8000, h.rate)); sw9.cache = null; sw9.at = 0; sw9.label(h.chans > 1 ? ['Everything', 'Middle', 'Side'] : ['Sound']); $('sl9').max = f9.n; slice9(i9); }
+  if (!sw9) { sw9 = switcher('sw9', ['Both', 'Middle', 'Side'], 0, () => { const c = f9.pcm; if (c.length < 2) return [c]; const m = c[0].map((v, i) => (v + c[1][i]) / 2), s = c[0].map((v, i) => (v - c[1][i]) / 2); return [[c[0], c[1]], m, [s, s.map(v => -v)]]; }); sw9.own = true; const pl = sw9.play; sw9.play = () => { pl(); run9(); }; }
+  sw9.now = 0; sw9.rate = Math.min(192000, Math.max(8000, h.rate)); sw9.cache = null; sw9.at = 0; sw9.label(h.chans > 1 ? ['Both', 'Middle', 'Side'] : ['Sound']); $('sl9').max = f9.n; slice9(i9); }
 function draw9() { if (!f9) return; const [g, w, h] = ctx('cv9'), {at, pats, n} = f9; let top = 1; for (let i = 0; i < n; i++) top = Math.max(top, at[i + 1][0] - at[i][0]);
   const cz = css8('wave'), cs = css8('step'), W = w / n; for (let x = 0; x < Math.min(w, n); x++) { const a = n > w ? Math.floor(x * n / w) : x, z = n > w ? Math.max(a + 1, Math.floor((x + 1) * n / w)) : a + 1; let m = 0, sp = false; for (let i = a; i < z; i++) { m = Math.max(m, at[i + 1][0] - at[i][0]); sp ||= pats[i] > 1; } const y = m / top * (h - 12); g.fillStyle = sp ? cs : cz; g.fillRect(n > w ? x : x * W, h - y, n > w ? 1 : Math.max(1, W - 1), y); }
   g.strokeStyle = css8('ink'); g.lineWidth = 2; const s = Math.max(5, W); g.strokeRect(Math.max(1, Math.min(w - s - 1, i9 * W)), 1, s, h - 2);

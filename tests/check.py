@@ -54,6 +54,8 @@ with sync_playwright() as pw:
             p.evaluate("rst.click()"); p.focus('#tape button[tabindex="0"]'); p.keyboard.press('ArrowRight'); check('tape moves by keyboard', 'Code 2 of' in p.text_content('#n3'), p.text_content('#n3'))
             check('tape is one tab stop', p.evaluate("document.querySelectorAll('#tape [tabindex=\"0\"],#tape9 [tabindex=\"0\"]').length") == 2)
             before = p.text_content('#tape'); p.evaluate("stp.click(),stp.click(),stp.click()"); p.locator('#pad button').nth(1).click(); check('a nybble changes', p.text_content('#tape') != before); p.click('#clr'); check('and changes back', p.text_content('#tape') == before)
+            moved = p.evaluate('''() => { const at = () => [...document.querySelectorAll('button,select,.file')].filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return Math.round(r.x) + ',' + Math.round(r.y + scrollY); }).join(' '), bad = [];
+                for (const b of [...document.querySelectorAll('.sw .go'), play, run, hold2, play2, hold3, play3]) { const a = at(); b.click(); if (at() !== a) bad.push(b.id || b.parentNode.id); b.click(); } return bad; }'''); check('buttons stay put when their labels change', not moved, moved)
             for s in ('sw4', 'sw5', 'sw6', 'sw6b', 'swD', 'sw8', 'sw9', 'sw7'):
                 p.locator(f'#{s} .go').click(); p.wait_for_timeout(250)
                 on = p.evaluate("[...document.querySelectorAll('.sw .go')].filter(b=>b.textContent==='Pause').map(b=>b.parentNode.id)"); check(f'{s} plays alone', on == [s], on)

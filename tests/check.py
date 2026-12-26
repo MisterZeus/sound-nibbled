@@ -57,6 +57,12 @@ with sync_playwright() as pw:
             for s in ('sw4', 'sw5', 'sw6', 'sw6b', 'swD', 'sw8', 'sw9', 'sw7'):
                 p.locator(f'#{s} .go').click(); p.wait_for_timeout(250)
                 on = p.evaluate("[...document.querySelectorAll('.sw .go')].filter(b=>b.textContent==='Pause').map(b=>b.parentNode.id)"); check(f'{s} plays alone', on == [s], on)
+            # listen to what the side-only buttons really send to each ear
+            for s in ('sw7', 'sw9'):
+                ears = p.evaluate('''async s => { const make = AudioContext.prototype.createBufferSource, got = []; AudioContext.prototype.createBufferSource = function () { const n = make.call(this); got.push(n); return n; };
+                    document.querySelector(`#${s} .go`).click(); document.querySelector(`#${s} .go`).textContent === 'Play' && document.querySelector(`#${s} .go`).click(); await new Promise(r => setTimeout(r, 300)); AudioContext.prototype.createBufferSource = make;
+                    const b = got[2].buffer, l = b.getChannelData(0), r = b.getChannelData(b.numberOfChannels - 1); let sum = 0, all = 0; for (let i = 0; i < l.length; i++) { sum += Math.abs(l[i] + r[i]); all += Math.abs(l[i]); } return [b.numberOfChannels, all > 1, sum / all < 1e-6]; }''', s)
+                check(f'{s} side keeps its two ears', ears == [2, True, True], ears)
             p.click('#play'); check('main player takes over', p.evaluate("[...document.querySelectorAll('.sw .go')].every(b=>b.textContent==='Play')"))
             p.set_input_files('#ulcIn', {'name': 'x.ulc', 'mimeType': '', 'buffer': b'not a ulc file, just some words'}); p.wait_for_timeout(300); check('refuses other files', 'isn’t a ULC file' in p.text_content('#m9'))
         p.screenshot(path=f'/tmp/full_{w}_{scheme}.png', full_page=True) if os.environ.get('SHOTS') else None

@@ -16,6 +16,8 @@
   <meta property="og:image:alt" content="Sound, Nibbled, in chunky squares with bites taken out, above a row of coloured codes">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <!-- Before the policy: Chrome requests nothing below it until csp-report.js has run. -->
+  <link rel="stylesheet" href="style.css">
   <meta http-equiv="Content-Security-Policy"
     content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self'; img-src 'self' https://greeky.goatcounter.com; connect-src 'self' greeky.report-uri.com https://greeky.goatcounter.com; upgrade-insecure-requests">
   <script type="text/json" id="csp-report-uri">
@@ -23,7 +25,6 @@
   "reportUri" : "https://greeky.report-uri.com/r/d/csp/enforce"}
   </script>
   <script src="js/csp-report.js"></script>
-  <link rel="stylesheet" href="style.css">
   <script defer src="js/engine.js"></script>
   <script defer src="js/tune.js"></script>
   <script defer src="js/worker.js"></script>

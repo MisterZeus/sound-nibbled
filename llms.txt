@@ -1,0 +1,20 @@
+# Sound, Nibbled
+
+> An interactive, scrollable page that explains ULC, the Ultra-Low-Complexity audio codec by Aikku93, by running a decoder and encoder in the browser. No sign-up, and sounds are never uploaded.
+
+ULC is a lossy MDCT audio codec that stores music as 4-bit codes ("nybbles") instead of using entropy coding, so that very small machines such as the Game Boy Advance can decode it.
+
+## What the page covers
+
+- How sound is cut into overlapping slices and rebuilt from 2,048 waves
+- Reading real ULC codes one at a time, and changing them to hear the result
+- Squared quantiser levels, volume steps, noise fill, window switching (all 15 layouts) and mid/side stereo
+- ULC against Opus and MP3 at matching file sizes, with a blind listening test
+- What one damaged nybble does to a file
+- An inspector that opens and plays .ulc files, including the file header, which the format's specification leaves out
+
+## Links
+
+- [The page](https://greeky.org/sound-nibbled/)
+- [Source code](https://github.com/MisterZeus/sound-nibbled)
+- [ULC itself](https://github.com/Aikku93/ulc-codec)

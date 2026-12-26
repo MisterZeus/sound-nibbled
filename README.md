@@ -2,7 +2,7 @@
 
 An interactive web page about ULC, the Ultra-Low-Complexity audio codec. ULC stores music as a stream of 4-bit codes, simple enough for a Game Boy Advance to play and simple enough to read by hand.
 
-Once GitHub Pages is switched on, the page is at <https://greeky.org/sound-nibbled/>.
+**Try it:** <https://greeky.org/sound-nibbled/>
 
 ## What's on the page
 
@@ -20,15 +20,26 @@ Your sounds stay on your device. They're never uploaded or kept.
 
 ## Running it
 
-Open `index.html` in a browser. There is nothing to build or install. Keep `clips.js` beside it, because sections 8 and 9 load their sample clips from there.
+Open `index.html` in a browser. There is nothing to build or install.
 
 ## How it works
 
-`index.html` holds everything except the clips, including a ULC encoder and decoder in plain JavaScript.
+Plain HTML, CSS and JavaScript, with no libraries.
 
-- **Decoder:** written from ULC's [format specification](https://github.com/Aikku93/ulc-codec/blob/master/FormatSpecs.md) and its decoder's source. On the test files, its output matched the official decoder's to within about 0.001%.
-- **Encoder:** a simple one made for this page, used in sections 1 to 7. ULC's own makes different choices, so don't judge the format by it.
-- **Clips:** `clips.js` holds short pieces of the page's own music, encoded with ULC's `ulcencodetool`, libopus and LAME.
+- `js/engine.js`: ULC's decoder, file reader and a simple encoder. The decoder was written from ULC's [format specification](https://github.com/Aikku93/ulc-codec/blob/master/FormatSpecs.md) and its decoder's source. On the test files, its output matched the official decoder's to within about 0.001%.
+- `js/tune.js`: makes the tune and the drums.
+- `js/worker.js`: does the slow sums in the background, so the page stays smooth.
+- `js/page.js`: everything you see and hear.
+- `js/clips.js`: short pieces of the page's own music, encoded with ULC's `ulcencodetool`, libopus and LAME. It loads when you get near section 8.
+
+The encoder is a simple one made for this page, used in sections 1 to 7. ULC's own makes different choices, so don't judge the format by it.
+
+## Tests
+
+- `node --test`: the codec.
+- `python3 tests/check.py`: the page, in Chromium through Playwright. Set `AXE` to a copy of `axe.min.js` to include the accessibility checks.
+
+`tools/pictures.py` redraws the share image and the greeky.org preview.
 
 ## Credits
 
